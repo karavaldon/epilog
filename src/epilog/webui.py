@@ -164,12 +164,17 @@ def api_instagram(body: dict) -> dict:
     token = (body.get("token") or "").strip()
     if not (app_id and app_secret and token):
         return {"error": "Fill in the App ID, App Secret and access token."}
+    # a renewal, rather than first-time setup: there was a connection here before
+    renewing = cfg.instagram_ready and cfg.gmail_ready
     try:
         conn = connect(cfg, app_id, app_secret, token, choose=pick_page(body.get("pageId")))
     except ChoosePage as e:
         return {"choose": e.options}
     except ConnectError as e:
         return {"error": str(e)}
+    if renewing:
+        from .digest import send_reconnected
+        send_reconnected(load_config(), conn.username, conn.expires_at)
     return {
         "ok": True,
         "username": conn.username,

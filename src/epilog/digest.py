@@ -100,6 +100,25 @@ def save_seen(state: State, newest: dict[str, datetime]) -> None:
     state.save()
 
 
+def send_reconnected(cfg: Config, username: str, expires_at: datetime | None) -> None:
+    """Confirms a renewed Instagram connection. Only sent when reconnecting, not
+    during first-time setup, where the welcome email already does this job."""
+    from .config import read_accounts
+    renew = f"{expires_at.astimezone():%A, %B %-d}" if expires_at else "in about 60 days"
+    try:
+        send_email(
+            cfg, "\u2055 Epilog is reconnected to Instagram",
+            f"You're all set \u2014 Epilog is reading Instagram again as @{username}.\n\n"
+            f"Your {len(read_accounts())} accounts, your delivery time ({cfg.digest_time}) and your "
+            "Gmail are exactly as you left them, so your next epilog arrives in the morning as "
+            "usual. To get one right now instead, run `uv run epilog run` in your Epilog folder.\n\n"
+            f"This connection lasts until {renew}. Epilog will remind you two weeks before, and "
+            "renewing is the same two minutes you just did.\n",
+        )
+    except Exception as e:  # noqa: BLE001
+        log.warning("Reconnected, but couldn't send the confirmation email: %s", e)
+
+
 def send_auth_alert(cfg: Config, err: Exception) -> None:
     try:
         from .config import read_accounts

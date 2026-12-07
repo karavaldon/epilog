@@ -77,6 +77,7 @@ def fmt_date(dt: datetime | None) -> str:
 def step_instagram() -> bool:
     heading(1, "Connect Instagram")
     cfg = load_config()
+    renewing = cfg.instagram_ready and cfg.gmail_ready   # not first-time setup
 
     if cfg.instagram_ready:
         issue = check_connection(cfg)
@@ -133,7 +134,10 @@ def step_instagram() -> bool:
                 problem(str(e))
             else:
                 ok(f"Connected as @{conn.username}. Renew by {fmt_date(conn.expires_at)} "
-                   "(Epilog will remind you a week before).")
+                   "(Epilog will remind you two weeks before).")
+                if renewing:
+                    from .digest import send_reconnected
+                    send_reconnected(load_config(), conn.username, conn.expires_at)
                 if conn.missing_scopes:
                     say(f"  Note: the token is missing {', '.join(sorted(conn.missing_scopes))}. "
                         "It works for now, but regenerate it with all permissions if anything fails.")
