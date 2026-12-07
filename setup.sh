@@ -14,4 +14,4 @@ if ! command -v uv >/dev/null 2>&1; then
 fi
 
 uv sync --quiet
-uv run epilog setup
+uv run epilog "${1:-setup}"

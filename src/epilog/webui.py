@@ -443,15 +443,17 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-def run(demo: bool = False) -> int:
+def run(demo: bool = False, start: str | None = None) -> int:
     if demo:
         _demo_reset()
     server = SetupServer(_free_port())
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    opened = webbrowser.open(server.url)
+    # `start` deep-links to one step, e.g. "instagram" when only the token needs renewing
+    url = server.url + (f"#{start}" if start else "")
+    opened = webbrowser.open(url)
     print("\n⁕ Epilog setup" + (" (demo — nothing is saved, sent or scheduled)" if demo else ""))
     print("Setup is open in your browser." if opened else "Open this link in your browser to set up Epilog:")
-    print(f"  {server.url}\n")
+    print(f"  {url}\n")
     print("Keep this window open until you've finished. (Ctrl-C to stop.)")
     try:
         while not server.finished.wait(timeout=5):

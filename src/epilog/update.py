@@ -20,7 +20,8 @@ REPO = "karavaldon/epilog"
 LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 # what an update replaces; everything else in the folder is the person's own
 PROGRAM_FILES = ["src", "pyproject.toml", "uv.lock", "README.md", "LICENSE",
-                 "setup.sh", "Setup Epilog.command", ".env.example", "docs"]
+                 "setup.sh", "Setup Epilog.command", "Reconnect Instagram.command",
+                 ".env.example", "docs"]
 BACKUP = DATA_DIR / "cache" / "previous-version"
 
 

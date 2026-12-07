@@ -16,7 +16,7 @@ from .state import State
 log = logging.getLogger(__name__)
 
 FIRST_RUN_WINDOW = timedelta(hours=24)
-TOKEN_WARNING = timedelta(days=7)
+TOKEN_WARNING = timedelta(days=14)
 
 
 def collect(cfg: Config, accounts: list[str], state: State,
@@ -64,10 +64,15 @@ def collect(cfg: Config, accounts: list[str], state: State,
             "this is usually temporary and tomorrow's epilog should be back to normal."
         )
     if cfg.token_expires_at and cfg.token_expires_at - now < TOKEN_WARNING:
+        days = (cfg.token_expires_at - now).days
         digest.notices.append(
-            f"Your Instagram connection expires {cfg.token_expires_at.astimezone():%a %b %-d}. "
-            "To renew it, run Epilog setup again (double-click “Setup Epilog” in the Epilog folder, "
-            "or run `uv run epilog setup`). It takes about 2 minutes."
+            f"Your Instagram connection expires {cfg.token_expires_at.astimezone():%A, %B %-d}"
+            + (" — that's today." if days < 1 else f" — {days} days from now.")
+            + " Instagram's connections last about 60 days, so this is routine and nothing has "
+            "gone wrong. To renew it, open your Epilog folder and double-click “Reconnect "
+            "Instagram”. It takes about two minutes and opens straight to the one step that "
+            "needs redoing — your Gmail, your delivery time and your accounts stay as they are. "
+            "Epilogs stop arriving until you do."
         )
     return digest, newest
 
@@ -97,12 +102,22 @@ def save_seen(state: State, newest: dict[str, datetime]) -> None:
 
 def send_auth_alert(cfg: Config, err: Exception) -> None:
     try:
+        from .config import read_accounts
+        kept = len(read_accounts())
         send_email(
-            cfg, "⁕ Epilog needs you to reconnect Instagram",
-            "Epilog couldn't read Instagram today because Instagram rejected its connection:\n\n"
-            f"  {err}\n\n"
-            "To fix it, run Epilog setup again: double-click “Setup Epilog” in the Epilog folder, "
-            "or run `uv run epilog setup`. It takes about 2 minutes.\n",
+            cfg, "⁕ Reconnect Epilog to Instagram (about two minutes)",
+            "Instagram's connections expire about every 60 days, and yours has — so there's no "
+            "epilog today. Nothing is broken and nothing is lost.\n\n"
+            "To reconnect:\n\n"
+            "  1. Open your Epilog folder.\n"
+            "  2. Double-click “Reconnect Instagram”.\n"
+            "  3. Follow the step it opens to, and paste in a fresh token.\n\n"
+            "That's all of it. You won't need your Gmail app password again, and your delivery "
+            f"time and your {kept} accounts stay exactly as they are. Epilogs resume the next "
+            "morning — or run `uv run epilog run` to get one straight away.\n\n"
+            "(Prefer the terminal? `uv run epilog reconnect` opens the same step.)\n\n"
+            "—\n"
+            f"What Instagram said: {err}\n",
         )
     except Exception as e:  # noqa: BLE001
         log.error("Also couldn't send the alert email: %s", e)

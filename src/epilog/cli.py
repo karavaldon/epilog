@@ -186,6 +186,12 @@ def cmd_setup(args) -> int:
     return webui.run(demo=args.demo)
 
 
+def cmd_reconnect(args) -> int:
+    """Setup, opened straight at the Instagram step — the only thing that expires."""
+    from . import webui
+    return webui.run(start="instagram")
+
+
 def cmd_setup_token(args) -> int:
     """Kept for anyone used to it: just the Instagram step of setup."""
     try:
@@ -333,7 +339,10 @@ def main() -> None:
     upd.add_argument("--check", action="store_true", help="only say whether an update exists")
     upd.set_defaults(func=cmd_update)
 
-    sub.add_parser("setup-token", help="reconnect Instagram only").set_defaults(func=cmd_setup_token)
+    sub.add_parser("reconnect", help="renew the Instagram connection (setup, opened at that step)"
+                   ).set_defaults(func=cmd_reconnect)
+    sub.add_parser("setup-token", help="reconnect Instagram only, in the terminal"
+                   ).set_defaults(func=cmd_setup_token)
     sub.add_parser("test-email", help="send a test email via Gmail").set_defaults(func=cmd_test_email)
     demo = sub.add_parser("demo", help="preview the email design with sample data")
     demo.add_argument("--send", action="store_true", help="email a sample epilog to yourself")

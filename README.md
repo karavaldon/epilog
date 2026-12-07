@@ -52,6 +52,15 @@ cd epilog
 ./setup.sh
 ```
 
+## Keeping it connected
+
+Instagram's connections expire about every 60 days. Epilog warns you in your epilog two
+weeks ahead, and emails you if it lapses. To renew it, open your Epilog folder and
+double-click **Reconnect Instagram** — it opens setup at the one step that needs redoing
+and takes about two minutes. Your Gmail, delivery time and account list are untouched.
+
+> Terminal: `uv run epilog reconnect`
+
 ## What setup does
 
 Setup is a page in your browser that talks only to Epilog on your own computer.
